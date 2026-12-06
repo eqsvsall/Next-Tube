@@ -1,7 +1,5 @@
-node_modules/
-.next/
-coverage/
-.DS_Store
-*.log
-.env*
-!.env.example
+build/
+.gradle/
+*.iml
+local.properties
+.idea/
