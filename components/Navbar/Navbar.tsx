@@ -168,7 +168,7 @@ export const Navbar: React.FC = () => {
     : searchHistory;
 
   return (
-    <header className="sticky top-0 z-40 w-full h-14 bg-white/95 dark:bg-[#0f0f0f]/95 backdrop-blur-md border-b border-gray-200 dark:border-[#272727] px-2 sm:px-4 flex items-center justify-between transition-colors">
+    <header className="sticky top-0 z-40 w-full h-14 bg-[var(--bg-main)]/95 backdrop-blur-md border-b border-[var(--border-default)] px-2 sm:px-4 flex items-center justify-between transition-colors">
       {/* MOBILE SEARCH OVERLAY (Full-width on small screens, exactly matching user screenshot design) */}
       {isMobileSearchOpen ? (
         <div className="md:hidden absolute inset-0 z-50 bg-[#0f0f0f] text-white flex flex-col h-screen animate-in fade-in duration-150 shadow-md">
@@ -365,7 +365,7 @@ export const Navbar: React.FC = () => {
 
         {/* Search Recommendations / History Dropdown */}
         {isSearchFocused && displayedItems.length > 0 && (
-          <div className="absolute top-12 left-0 right-14 bg-white dark:bg-[#212121] rounded-2xl shadow-xl border border-gray-200 dark:border-[#383838] py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute top-12 left-0 right-14 bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-xl border border-[var(--border-default)] py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
             <div className="px-4 py-1.5 flex items-center justify-between">
               <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                 {searchInput.trim().length > 0
@@ -472,7 +472,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           {isAppsMenuOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#212121] rounded-2xl shadow-xl border border-gray-200 dark:border-[#383838] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-64 bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-xl border border-[var(--border-default)] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-4 py-2 border-b border-gray-100 dark:border-[#2d2d2d]">
                 <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">NextTube Services</p>
               </div>
@@ -517,7 +517,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           {isNotificationsOpen && (
-            <div className="fixed inset-x-2.5 sm:inset-auto sm:right-0 sm:top-full top-14 mt-1 sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-20px)] sm:max-w-none bg-white dark:bg-[#212121] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#383838] py-2 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+            <div className="fixed inset-x-2.5 sm:inset-auto sm:right-0 sm:top-full top-14 mt-1 sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-20px)] sm:max-w-none bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-2xl border border-[var(--border-default)] py-2 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
               {/* Header */}
               <div className="px-4 py-3 border-b border-gray-100 dark:border-[#303030] flex items-center justify-between">
                 <div className="flex items-center gap-2">

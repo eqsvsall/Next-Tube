@@ -173,7 +173,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
     >
       {/* Thumbnail Box */}
       <div
-        className="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-900 mb-3 shadow-xs group-hover:rounded-none group-hover:shadow-md transition-all"
+        className="relative w-full aspect-video rounded-[var(--radius-card)] overflow-hidden bg-gray-200 dark:bg-gray-900 mb-3 border border-[var(--border-default)] group-hover:shadow-md transition-all"
         onClick={() => playVideoById(video.id, video)}
       >
         <SmoothThumbnail
@@ -318,7 +318,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
 
           {isMenuOpen && (
             <div
-              className="absolute right-0 top-6 w-44 bg-white dark:bg-[#212121] rounded-xl shadow-xl border border-gray-200 dark:border-[#383838] py-1 z-30 animate-in fade-in zoom-in-95 duration-150"
+              className="absolute right-0 top-6 w-44 bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-xl border border-[var(--border-default)] py-1 z-30 animate-in fade-in zoom-in-95 duration-150"
               onMouseLeave={() => setIsMenuOpen(false)}
             >
               <button

@@ -24,6 +24,7 @@ import { YouTubePlayer } from './YouTubePlayer';
 import { Video } from '@/types';
 import { useDeArrow } from '@/hooks/useDeArrow';
 import { formatCompactViews, formatExactViews } from '@/lib/youtube-views';
+import { Surface } from '@/components/common';
 
 const RelatedVideoRow: React.FC<{
   video: Video;
@@ -375,7 +376,7 @@ export const WatchPage: React.FC = () => {
         <button
           id="watch-minimize-to-popup-btn"
           onClick={minimizeWatchToPopUp}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#282828] hover:bg-gray-100 dark:hover:bg-[#333] text-gray-800 dark:text-gray-200 text-xs font-semibold transition-all shadow-xs active:scale-95 group cursor-pointer border border-gray-200 dark:border-[#3a3a3a]"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--bg-main)] hover:bg-[var(--bg-hover)] text-gray-800 dark:text-gray-200 text-xs font-semibold transition-all shadow-xs active:scale-95 group cursor-pointer border border-gray-200 dark:border-[#3a3a3a]"
           title="Minimize to floating pop-up"
         >
           <ChevronDown className="w-4 h-4 text-red-500 group-hover:translate-y-0.5 transition-transform" />
@@ -533,9 +534,10 @@ export const WatchPage: React.FC = () => {
           </div>
 
           {/* Description Card */}
-          <div
+          <Surface
             id="watch-video-description-card"
-            className="mt-4 p-4 rounded-2xl bg-gray-100/90 dark:bg-[#181818] border border-gray-200/70 dark:border-[#262626] text-xs sm:text-sm text-gray-800 dark:text-gray-200 transition-all shadow-xs"
+            muted
+            className="mt-4 p-4 text-xs sm:text-sm text-gray-800 dark:text-gray-200 transition-all"
           >
             {/* Header info (views, date, category) */}
             <div className="flex items-center gap-2 font-bold text-gray-900 dark:text-white mb-2.5 flex-wrap">
@@ -596,7 +598,7 @@ export const WatchPage: React.FC = () => {
                 )}
               </button>
             </div>
-          </div>
+          </Surface>
 
           {/* Comments Section Component */}
           <CommentSection videoId={activeVideo.id} commentsCount={activeVideo.commentsCount} />

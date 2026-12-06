@@ -373,7 +373,7 @@ export const SubscriptionsView: React.FC = () => {
       {/* PRIMARY SECTION: Videos from Subscriptions */}
       {subscribedChannels.length === 0 ? (
         /* Empty State when no channels subscribed */
-        <div className="bg-gray-50 dark:bg-[#181818] border border-gray-200 dark:border-[#272727] rounded-3xl p-8 sm:p-12 text-center max-w-lg mx-auto my-12 shadow-xs">
+        <div className="bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-[var(--radius-card)] p-8 sm:p-12 text-center max-w-lg mx-auto my-12 shadow-xs">
           <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/40 text-red-600 mx-auto flex items-center justify-center mb-4 shadow-xs">
             <Tv className="w-8 h-8" />
           </div>
@@ -427,7 +427,7 @@ export const SubscriptionsView: React.FC = () => {
         </div>
       ) : (
         /* Empty Video filter state */
-        <div className="bg-gray-50 dark:bg-[#181818] border border-gray-200 dark:border-[#272727] rounded-3xl p-8 text-center max-w-md mx-auto my-6 shadow-xs">
+        <div className="bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-[var(--radius-card)] p-8 text-center max-w-md mx-auto my-6 shadow-xs">
           <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-[#252525] text-gray-600 dark:text-gray-300 mx-auto flex items-center justify-center mb-3">
             <Tv className="w-6 h-6" />
           </div>

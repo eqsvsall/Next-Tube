@@ -55,7 +55,7 @@ export const UploadModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#212121] rounded-2xl shadow-2xl p-4 sm:p-6 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-[#383838] my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-2xl p-4 sm:p-6 text-gray-900 dark:text-gray-100 border border-[var(--border-default)] my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-[#383838]">
           <div className="flex items-center gap-2.5">
@@ -89,7 +89,7 @@ export const UploadModal: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Build a Full Stack Next.js 15 App with Tailwind CSS"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
             />
           </div>
 
@@ -107,7 +107,7 @@ export const UploadModal: React.FC = () => {
               value={youtubeUrlOrId}
               onChange={(e) => setYoutubeUrlOrId(e.target.value)}
               placeholder="e.g. https://www.youtube.com/watch?v=1WmNXEVia8I or 1WmNXEVia8I"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
             />
           </div>
 
@@ -122,7 +122,7 @@ export const UploadModal: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Tell viewers what your video is about, timestamps, links..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm resize-none"
+              className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm resize-none"
             />
           </div>
 
@@ -136,7 +136,7 @@ export const UploadModal: React.FC = () => {
                 id="upload-video-category-select"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
               >
                 {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                   <option key={cat} value={cat}>
@@ -156,7 +156,7 @@ export const UploadModal: React.FC = () => {
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="15:45"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
               />
             </div>
           </div>
@@ -172,7 +172,7 @@ export const UploadModal: React.FC = () => {
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="Next.js, React, TypeScript, Tutorial"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-sm"
             />
           </div>
 

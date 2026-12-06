@@ -110,7 +110,7 @@ export const PWARegister = () => {
       {!isStandalone && showInstallBanner && (
         <div
           id="pwa-install-banner"
-          className="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 max-w-sm bg-white/95 dark:bg-[#1f1f1f]/95 backdrop-blur-md p-3 rounded-2xl shadow-2xl border border-gray-200 dark:border-[#383838] flex items-center justify-between gap-3 animate-in slide-in-from-bottom duration-300"
+          className="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 max-w-sm bg-[var(--bg-main)]/95 backdrop-blur-md p-3 rounded-[var(--radius-card)] shadow-2xl border border-[var(--border-default)] flex items-center justify-between gap-3 animate-in slide-in-from-bottom duration-300"
         >
           <div className="flex items-center gap-3 min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,7 +149,7 @@ export const PWARegister = () => {
       {/* 2. COMPREHENSIVE PWA INSTALLATION MODAL / GUIDE */}
       {showInstallModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#1f1f1f] border border-gray-200 dark:border-[#383838] rounded-3xl max-w-md w-full p-6 shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-[var(--bg-main)] border border-[var(--border-default)] rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-[#2d2d2d]">
               <div className="flex items-center gap-3">

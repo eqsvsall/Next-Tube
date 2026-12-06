@@ -330,7 +330,7 @@ export const SettingsView: React.FC = () => {
                     <div
                       key={cat.key}
                       onClick={() => toggleSponsorCategory(cat.key)}
-                      className="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 dark:bg-[#181818] border border-gray-200 dark:border-[#272727] cursor-pointer select-none transition-all hover:bg-gray-100 dark:hover:bg-[#202020]"
+                      className="flex items-center justify-between p-3.5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] cursor-pointer select-none transition-all hover:bg-[var(--bg-hover)]"
                     >
                       <div className="flex items-center gap-3">
                         <div

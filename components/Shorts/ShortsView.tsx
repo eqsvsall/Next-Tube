@@ -288,7 +288,7 @@ export const ShortsView: React.FC = () => {
 
       {/* Loading Skeleton */}
       {shorts.length === 0 ? (
-        <div className="w-full max-w-[420px] h-full sm:h-[88vh] sm:rounded-2xl bg-neutral-900 flex flex-col items-center justify-center p-6 text-center animate-pulse shadow-2xl">
+        <div className="w-full max-w-[420px] h-full sm:h-[88vh] sm:rounded-[var(--radius-card)] bg-neutral-900 flex flex-col items-center justify-center p-6 text-center animate-pulse shadow-2xl border border-[var(--border-default)]">
           <div className="w-16 h-16 rounded-full bg-red-600/20 border border-red-500/30 flex items-center justify-center mb-4">
             <Flame className="w-8 h-8 text-red-500 animate-bounce" />
           </div>
@@ -324,7 +324,7 @@ export const ShortsView: React.FC = () => {
                   - On Mobile (<768px): 100% full width and height edge-to-edge, no side borders, no gaps.
                   - On Desktop (md+): Centered 9:16 aspect ratio box with smooth rounded corners and shadow.
                 */}
-                <div className="relative w-full h-full md:w-[calc((100vh-6rem)*9/16)] md:max-w-[440px] md:h-[calc(100vh-6rem)] md:max-h-[820px] md:rounded-2xl overflow-hidden bg-black flex items-center justify-center group shadow-2xl">
+                <div className="relative w-full h-full md:w-[calc((100vh-6rem)*9/16)] md:max-w-[440px] md:h-[calc(100vh-6rem)] md:max-h-[820px] md:rounded-[var(--radius-card)] overflow-hidden bg-black flex items-center justify-center group shadow-2xl border border-[var(--border-default)]">
                   {/* Video Screen Tap Area */}
                   <div
                     className="relative w-full h-full cursor-pointer overflow-hidden flex items-center justify-center bg-black"

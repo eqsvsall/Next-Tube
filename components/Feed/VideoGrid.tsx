@@ -388,7 +388,7 @@ export const VideoGrid: React.FC<VideoGridProps> = ({
                 id="load-more-recommendations-btn"
                 onClick={() => loadMoreVideos()}
                 disabled={isFetchingMore}
-                className="flex items-center gap-2.5 px-6 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-[#222222] dark:hover:bg-[#2a2a2a] text-gray-800 dark:text-gray-200 text-sm font-semibold rounded-full border border-gray-200 dark:border-[#333333] shadow-xs hover:shadow-md transition-all active:scale-95 disabled:opacity-60"
+                className="flex items-center gap-2.5 px-6 py-3 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] text-sm font-semibold rounded-[var(--radius-card)] border border-[var(--border-default)] shadow-xs hover:shadow-md transition-all active:scale-95 disabled:opacity-60"
               >
                 {isFetchingMore ? (
                   <>
