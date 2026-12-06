@@ -42,7 +42,7 @@ export const ShareModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#212121] rounded-2xl shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-[#383838]">
+      <div className="relative w-full max-w-lg bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-[var(--border-default)]">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-[#383838]">
           <div className="flex items-center gap-2">
@@ -59,7 +59,7 @@ export const ShareModal: React.FC = () => {
         </div>
 
         {/* Video preview mini */}
-        <div className="flex items-center gap-3 my-4 p-2.5 bg-gray-50 dark:bg-[#181818] rounded-xl border border-gray-200 dark:border-[#333]">
+        <div className="flex items-center gap-3 my-4 p-2.5 bg-[var(--bg-secondary)] rounded-[var(--radius-card)] border border-[var(--border-default)]">
           <div className="w-16 h-10 rounded-lg overflow-hidden bg-black shrink-0 relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

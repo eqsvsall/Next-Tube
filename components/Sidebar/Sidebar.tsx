@@ -60,7 +60,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('home')}
           className={`w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'home' && !activeVideo
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -73,7 +73,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('shorts')}
           className={`w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'shorts'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -89,7 +89,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('subscriptions')}
           className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'subscriptions'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -109,7 +109,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('trending')}
           className={`w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'trending'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -122,7 +122,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('settings')}
           className={`w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'settings'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -142,7 +142,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('history')}
           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'history'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -158,7 +158,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('watchLater')}
           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'watchLater'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -174,7 +174,7 @@ export const Sidebar: React.FC = () => {
           onClick={() => handleNavClick('liked')}
           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
             currentView === 'liked'
-              ? 'bg-gray-100 dark:bg-[#272727] text-gray-900 dark:text-white font-semibold'
+              ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f1f]'
           }`}
         >
@@ -283,7 +283,7 @@ export const Sidebar: React.FC = () => {
           {/* Slide-in Drawer Container */}
           <aside
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            className="relative w-72 max-w-[80vw] h-full bg-white dark:bg-[#0f0f0f] border-r border-gray-200 dark:border-[#272727] py-3 px-3 overflow-y-auto select-none z-50 flex flex-col shadow-2xl animate-in slide-in-from-left duration-250 [&::-webkit-scrollbar]:hidden"
+            className="relative w-72 max-w-[80vw] h-full bg-[var(--bg-main)] border-r border-[var(--border-default)] py-3 px-3 overflow-y-auto select-none z-50 flex flex-col shadow-2xl animate-in slide-in-from-left duration-250 [&::-webkit-scrollbar]:hidden"
           >
             {/* Header with Close and Logo */}
             <div className="flex items-center justify-between pb-3 mb-2 px-1 border-b border-gray-200 dark:border-[#272727]">
@@ -312,7 +312,7 @@ export const Sidebar: React.FC = () => {
       {/* DESKTOP SIDEBAR */}
       {!isSidebarOpen ? (
         /* MINI SIDEBAR (desktop collapsed) */
-        <aside className="hidden md:flex flex-col items-center w-18 shrink-0 py-3 bg-white dark:bg-[#0f0f0f] border-r border-gray-200 dark:border-[#272727] select-none z-30 transition-all">
+        <aside className="hidden md:flex flex-col items-center w-18 shrink-0 py-3 bg-[var(--bg-main)] border-r border-[var(--border-default)] select-none z-30 transition-all">
           {[
             { icon: Home, label: 'Home', view: 'home' as PageView },
             { customIcon: ShortsIcon, label: 'Shorts', view: 'shorts' as PageView },
@@ -351,7 +351,7 @@ export const Sidebar: React.FC = () => {
         /* FULL DESKTOP SIDEBAR */
         <aside
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          className="hidden md:block w-60 shrink-0 h-[calc(100vh-3.5rem)] overflow-y-auto bg-white dark:bg-[#0f0f0f] border-r border-gray-200 dark:border-[#272727] py-3 px-2 select-none z-30 [&::-webkit-scrollbar]:hidden"
+          className="hidden md:block w-60 shrink-0 h-[calc(100vh-3.5rem)] overflow-y-auto bg-[var(--bg-main)] border-r border-[var(--border-default)] py-3 px-2 select-none z-30 [&::-webkit-scrollbar]:hidden"
         >
           {sidebarContent}
         </aside>

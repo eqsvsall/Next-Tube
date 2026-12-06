@@ -40,7 +40,7 @@ export const VoiceSearchModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#212121] rounded-2xl shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-[#383838]">
+      <div className="relative w-full max-w-md bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-[var(--border-default)]">
         {/* Close Button */}
         <button
           id="close-voice-modal-btn"

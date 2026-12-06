@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown, MessageSquare, Pin, ArrowUpDown, Send, Smile } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Comment } from '@/types';
+import { Surface } from '@/components/common';
 
 interface CommentSectionProps {
   videoId: string;
@@ -39,7 +40,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ videoId, comment
       {/* Comments Header & Sort */}
       <div className="flex items-center justify-between gap-4 mb-5">
         <div className="flex items-center gap-3">
-          <MessageSquare className="w-5 h-5 text-red-600 dark:text-red-500 shrink-0" />
+          <MessageSquare className="w-5 h-5 text-[var(--accent)] shrink-0" />
           <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
             {videoComments.length + commentsCount} Komentar
           </h3>
@@ -58,7 +59,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ videoId, comment
       </div>
 
       {/* Add Comment Input Form - Avatar removed as requested */}
-      <div className="mb-7 p-3.5 sm:p-4 rounded-2xl bg-gray-50 dark:bg-[#181818] border border-gray-200 dark:border-[#282828] focus-within:border-red-500/50 transition-all shadow-xs">
+      <Surface muted className="mb-7 p-3.5 sm:p-4 focus-within:border-[var(--accent)] transition-all">
         <form onSubmit={handleAddComment} className="w-full">
           <textarea
             id="add-comment-textarea"
@@ -101,7 +102,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ videoId, comment
             </div>
           </div>
         </form>
-      </div>
+      </Surface>
 
       {/* Comments List */}
       <div className="space-y-4 sm:space-y-5">

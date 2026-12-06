@@ -374,7 +374,7 @@ export const ChannelView: React.FC = () => {
   const featuredVideo = sortedVideos[0] || null;
 
   return (
-    <div id="channel-page-container" className="w-full min-h-screen bg-white dark:bg-[#0f0f0f] text-gray-900 dark:text-gray-100 pb-20">
+    <div id="channel-page-container" className="w-full min-h-screen bg-[var(--bg-main)] text-gray-900 dark:text-gray-100 pb-20">
       {/* Top Mobile Back Bar */}
       <div className="sticky top-0 z-20 flex items-center justify-between px-3 py-2.5 bg-white/95 dark:bg-[#0f0f0f]/95 backdrop-blur-md border-b border-gray-200 dark:border-[#272727] md:hidden">
         <button
@@ -518,7 +518,7 @@ export const ChannelView: React.FC = () => {
 
                   {/* Bell Menu Dropdown */}
                   {isBellMenuOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-[#222] rounded-xl shadow-xl border border-gray-200 dark:border-[#383838] py-1.5 z-30 animate-in fade-in">
+                    <div className="absolute left-0 top-full mt-2 w-48 bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-xl border border-[var(--border-default)] py-1.5 z-30 animate-in fade-in">
                       <button
                         onClick={() => {
                           setBellState('all');
@@ -674,7 +674,7 @@ export const ChannelView: React.FC = () => {
                 <div
                   id="channel-featured-video"
                   onClick={() => playVideoById(featuredVideo.id, featuredVideo)}
-                  className="group cursor-pointer flex flex-col md:flex-row gap-6 p-4 sm:p-5 rounded-2xl bg-gray-50 dark:bg-[#181818] border border-gray-200 dark:border-[#272727] hover:border-gray-300 dark:hover:border-[#3d3d3d] transition-all"
+                  className="group cursor-pointer flex flex-col md:flex-row gap-6 p-4 sm:p-5 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] hover:border-gray-300 dark:hover:border-[#3d3d3d] transition-all"
                 >
                   <div className="relative w-full md:w-80 lg:w-96 aspect-video rounded-xl overflow-hidden bg-black shrink-0 shadow-md">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1157,7 +1157,7 @@ export const ChannelView: React.FC = () => {
       {/* ABOUT MODAL (when clicking ...more) */}
       {isAboutModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#1f1f1f] rounded-2xl p-6 shadow-2xl border border-gray-200 dark:border-[#383838] max-h-[85vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-[var(--bg-main)] rounded-[var(--radius-card)] p-6 shadow-2xl border border-[var(--border-default)] max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-[#2f2f2f]">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">About {channel.title}</h3>
               <button

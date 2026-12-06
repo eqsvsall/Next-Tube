@@ -37,7 +37,7 @@ export const LoginModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#212121] rounded-2xl shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-[#383838]">
+      <div className="relative w-full max-w-md bg-[var(--bg-main)] rounded-[var(--radius-card)] shadow-2xl p-6 text-gray-900 dark:text-gray-100 border border-[var(--border-default)]">
         {/* Close Button */}
         <button
           id="close-login-modal-btn"
@@ -62,7 +62,7 @@ export const LoginModal: React.FC = () => {
         <button
           id="google-signin-btn"
           onClick={signInDemoUser}
-          className="w-full py-2.5 px-4 bg-white dark:bg-[#181818] hover:bg-gray-50 dark:hover:bg-[#282828] border border-gray-300 dark:border-[#404040] rounded-xl text-sm font-semibold flex items-center justify-center gap-3 transition-colors shadow-xs"
+          className="w-full py-2.5 px-4 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] rounded-[var(--radius-card)] text-sm font-semibold flex items-center justify-center gap-3 transition-colors shadow-xs"
         >
           {/* Google 4-color G logo */}
           <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -128,7 +128,7 @@ export const LoginModal: React.FC = () => {
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
               placeholder="e.g. Saddam Arbaa"
-              className="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-red-600 text-xs"
+              className="w-full px-3.5 py-2 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-red-600 text-xs"
             />
           </div>
 
@@ -142,7 +142,7 @@ export const LoginModal: React.FC = () => {
               value={customEmail}
               onChange={(e) => setCustomEmail(e.target.value)}
               placeholder="saddam@example.com"
-              className="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-[#181818] border border-gray-300 dark:border-[#404040] focus:outline-none focus:border-red-600 text-xs"
+              className="w-full px-3.5 py-2 rounded-[var(--radius-card)] bg-[var(--bg-secondary)] border border-[var(--border-default)] focus:outline-none focus:border-red-600 text-xs"
             />
           </div>
 

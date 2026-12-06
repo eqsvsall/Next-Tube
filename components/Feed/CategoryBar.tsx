@@ -32,7 +32,7 @@ export const CategoryBar: React.FC = () => {
         id="category-scroll-left-btn"
         onClick={() => handleScroll('left')}
         aria-label="Scroll categories left"
-        className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-white/90 dark:bg-[#202020]/90 shadow-md hover:bg-gray-100 dark:hover:bg-[#2e2e2e] text-gray-700 dark:text-gray-200 shrink-0 mr-2 border border-gray-200 dark:border-[#333]"
+        className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-[var(--bg-secondary)] shadow-md hover:bg-[var(--bg-hover)] text-gray-700 dark:text-gray-200 shrink-0 mr-2 border border-[var(--border-default)]"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
@@ -67,7 +67,7 @@ export const CategoryBar: React.FC = () => {
         id="category-scroll-right-btn"
         onClick={() => handleScroll('right')}
         aria-label="Scroll categories right"
-        className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-white/90 dark:bg-[#202020]/90 shadow-md hover:bg-gray-100 dark:hover:bg-[#2e2e2e] text-gray-700 dark:text-gray-200 shrink-0 ml-2 border border-gray-200 dark:border-[#333]"
+        className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-[var(--bg-secondary)] shadow-md hover:bg-[var(--bg-hover)] text-gray-700 dark:text-gray-200 shrink-0 ml-2 border border-[var(--border-default)]"
       >
         <ChevronRight className="w-4 h-4" />
       </button>

@@ -60,7 +60,7 @@ export const FloatingMiniPlayer: React.FC = () => {
   return (
     <div
       id="floating-miniplayer-container"
-      className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 w-52 sm:w-72 md:w-80 aspect-video rounded-2xl overflow-hidden shadow-2xl bg-black border border-white/20 dark:border-[#333333] transition-all duration-200 group select-none hover:shadow-red-500/10 hover:scale-[1.02]"
+      className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 w-52 sm:w-72 md:w-80 aspect-video rounded-[var(--radius-card)] overflow-hidden shadow-2xl bg-black border border-[var(--border-default)] transition-all duration-200 group select-none hover:shadow-red-500/10 hover:scale-[1.02]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       role="region"

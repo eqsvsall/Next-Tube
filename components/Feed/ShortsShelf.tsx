@@ -134,7 +134,7 @@ export const ShortsShelf: React.FC<ShortsShelfProps> = ({ shorts }) => {
               key={short.id || `short-${index}`}
               id={`home-short-item-${short.id || index}`}
               onClick={() => handleOpenShort(short)}
-              className="group relative shrink-0 w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] aspect-[9/16] rounded-2xl overflow-hidden cursor-pointer snap-start bg-neutral-900 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 select-none"
+              className="group relative shrink-0 w-[150px] sm:w-[175px] md:w-[195px] lg:w-[210px] aspect-[9/16] rounded-[var(--radius-card)] overflow-hidden cursor-pointer snap-start bg-neutral-900 border border-[var(--border-default)] shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 select-none"
             >
               {/* Thumbnail Background */}
               <SmoothThumbnail

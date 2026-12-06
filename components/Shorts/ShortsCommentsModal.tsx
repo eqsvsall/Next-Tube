@@ -58,7 +58,7 @@ export const ShortsCommentsModal: React.FC<ShortsCommentsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#181818] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 dark:border-[#2a2a2a] flex flex-col max-h-[75vh] sm:max-h-[600px] overflow-hidden animate-in slide-in-from-bottom-6 duration-200"
+        className="w-full max-w-lg bg-[var(--bg-main)] rounded-t-[var(--radius-card)] sm:rounded-[var(--radius-card)] shadow-2xl border border-[var(--border-default)] flex flex-col max-h-[75vh] sm:max-h-[600px] overflow-hidden animate-in slide-in-from-bottom-6 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -149,7 +149,7 @@ export const ShortsCommentsModal: React.FC<ShortsCommentsModalProps> = ({
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Add a comment..."
-            className="flex-1 bg-white dark:bg-[#202020] border border-gray-200 dark:border-[#333] rounded-full px-3.5 py-2 text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-1 focus:ring-red-500"
+            className="flex-1 bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-full px-3.5 py-2 text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-1 focus:ring-red-500"
           />
 
           <button

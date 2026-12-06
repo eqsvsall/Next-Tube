@@ -354,7 +354,7 @@ export const YouTubePlayer: React.FC<YouTubePlayerProps> = ({ video, settings, o
   ).length;
 
   return (
-    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-gray-200 dark:border-[#222] select-none group">
+    <div className="relative w-full aspect-video rounded-[var(--radius-card)] overflow-hidden bg-black border border-[var(--border-default)] select-none group">
       {/* Fast Direct Native IFrame - Instant Load without black screen */}
       <iframe
         ref={iframeRef}
@@ -389,7 +389,7 @@ export const YouTubePlayer: React.FC<YouTubePlayerProps> = ({ video, settings, o
           onClick={handleManualPlay}
           className="absolute inset-0 z-20 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center cursor-pointer group/play"
         >
-          <div className="w-16 h-16 rounded-full bg-red-600 group-hover/play:scale-110 group-hover/play:bg-red-700 text-white flex items-center justify-center shadow-2xl transition-transform">
+          <div className="w-16 h-16 rounded-full bg-[var(--accent)] group-hover/play:scale-110 group-hover/play:bg-[var(--accent-hover)] text-white flex items-center justify-center shadow-2xl transition-transform">
             <Play className="w-7 h-7 fill-white translate-x-0.5" />
           </div>
           <span className="text-white text-xs font-semibold mt-3 bg-black/70 px-3 py-1 rounded-full">
