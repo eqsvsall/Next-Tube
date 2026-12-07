@@ -1,21 +1,19 @@
-# XallTube (Kotlin native, tanpa WebView)
+# NextTube (Kotlin native, tanpa WebView)
 
-Aplikasi Android native: Jetpack Compose + NewPipe Extractor + media3 ExoPlayer.
-Header & navigasi bawah memakai kaca blur (Haze) di Android 12+; di bawahnya tampil tint transparan.
+Fork/modifikasi dari Next-Tube (SANN404 FORUM GROUP, Apache-2.0), ditulis ulang sebagai aplikasi Android native.
 
-## Rilis ke GitHub
+- Tema hitam / putih / ikuti sistem (Pengaturan → Tampilan).
+- Header dan navigasi bawah memakai kaca cair Vyora (lensa + blur, Android 12+). Navigasi kecil, bisa digeser (drag) antar tab, mengecil saat scroll.
+- Beranda (kategori), Cari, Putar video (ExoPlayer, fullscreen), Pengaturan.
+- Belum ada: Shorts, langganan, SponsorBlock, putar di latar belakang, pagination.
+
+## Rilis
 ```
-bash up.sh xalltube-android.zip eqsvsall/xalltube-android
+bash up.sh nexttube.zip eqsvsall/nexttube
 ```
-Workflow `.github/workflows/build-apk.yml` otomatis build dan membuat Release berisi 1 APK
-`XallTube-v1.0.N.apk` (tag `v1.0.N`).
+Actions membuat Release berisi 1 APK: `NextTube-v1.0.N.apk`.
 
-## Isi fase 1
-Beranda (kategori), Cari, Putar video (ExoPlayer, fullscreen), Pengaturan (terang/gelap, warna latar, kualitas, suara), splash.
-Belum ada: Shorts, langganan, SponsorBlock/DeArrow, putar di latar belakang, pagination.
-
-## Lisensi & kredit
-- Source Code From SANN404 FORUM GROUP (Next-Tube, Apache-2.0) — desain/ide.
-- Dikembangkan oleh EQSVSALL.
-- NewPipe Extractor berlisensi GPL-3.0, jadi aplikasi ini juga harus GPL-3.0 bila dibagikan.
-- `app/xalltube.jks` adalah keystore untuk tanda tangan stabil (agar update bisa menimpa). Ganti bila repo dipublikasikan.
+## Lisensi
+- Source Code From SANN404 FORUM GROUP (Apache-2.0). Dikembangkan oleh EQSVSALL.
+- NewPipe Extractor: GPL-3.0, sehingga aplikasi ini juga GPL-3.0 bila dibagikan.
+- APK ditandatangani dengan kunci debug (langsung bisa dipasang).

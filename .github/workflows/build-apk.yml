@@ -1,52 +1,72 @@
-name: Build APK + Release
+name: Build NextTube APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
-  contents: write # supaya bisa membuat GitHub Release
+  contents: write
+
+concurrency:
+  group: nexttube-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.7"
 
       - name: Build release APK
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
-        run: gradle assembleRelease --no-daemon --stacktrace
-
-      - name: Beri nama file APK
+        shell: bash
         run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/XallTube-v1.0.${{ github.run_number }}.apk"
-          ls -la dist
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleRelease --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Ringkasan error
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '## Build NextTube gagal'
+            echo '```text'
+            grep -E "^e: |error:|FAILED|What went wrong" -A3 build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: xalltube-apk
-          path: dist/*.apk
+          name: nexttube-build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Siapkan 1 file APK
+        id: rel
+        shell: bash
+        run: |
+          VER=$(grep -oP "versionName\s*=\s*'\K[^']+" app/build.gradle | head -1)
+          BASE=$(echo "$VER" | cut -d. -f1-2)
+          NAME="NextTube-v${BASE}.${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=v${BASE}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: XallTube v1.0.${{ github.run_number }}
-          body: |
-            XallTube (Kotlin native, tanpa WebView): klien YouTube dengan tema soft brutalism.
-            Satu file APK untuk semua HP Android.
-          files: dist/*.apk
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: NextTube ${{ steps.rel.outputs.tag }}
+          files: ${{ steps.rel.outputs.name }}
           make_latest: true
