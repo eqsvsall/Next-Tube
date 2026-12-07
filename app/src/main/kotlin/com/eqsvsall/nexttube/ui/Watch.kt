@@ -182,7 +182,7 @@ fun WatchScreen(w: WatchState) {
                 }
                 item {
                     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(info?.name ?: w.title, style = tx(27, p.text))
+                        Text(info?.name ?: w.title, style = tx(27, p.ink))
                         if (info != null) {
                             val views = if (info.viewCount >= 0) "${fmtViews(info.viewCount)} ditonton" else ""
                             Text(info.uploaderName.orEmpty() + (if (views.isNotEmpty()) " • $views" else ""), style = tx(18, p.muted))
@@ -193,7 +193,7 @@ fun WatchScreen(w: WatchState) {
                             val desc = info.description?.content.orEmpty()
                             if (desc.isNotBlank()) {
                                 GlassChip(if (showDesc) "Sembunyikan deskripsi" else "Deskripsi", showDesc) { showDesc = !showDesc }
-                                if (showDesc) Text(desc.take(1500), style = tx(17, p.text))
+                                if (showDesc) Text(desc.take(1500), style = tx(17, p.ink))
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -207,7 +207,7 @@ fun WatchScreen(w: WatchState) {
                 }
                 val related = info?.relatedItems?.filterIsInstance<StreamInfoItem>().orEmpty()
                 if (related.isNotEmpty()) {
-                    item { Text("Video terkait", style = tx(26, p.text), modifier = Modifier.padding(horizontal = 20.dp)) }
+                    item { Text("Video terkait", style = tx(26, p.ink), modifier = Modifier.padding(horizontal = 20.dp)) }
                     itemsIndexed(related, key = { i, v -> "$i-${v.url}" }) { i, v ->
                         Box(Modifier.padding(horizontal = 16.dp)) { VideoCard(v, i) }
                     }
