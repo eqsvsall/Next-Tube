@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -37,23 +38,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.eqsvsall.nexttube.Chan
+import com.eqsvsall.nexttube.Lib
 import com.eqsvsall.nexttube.Prefs
+import com.eqsvsall.nexttube.Vid
 import com.eqsvsall.nexttube.Sfx
 import com.eqsvsall.nexttube.Store
 import com.eqsvsall.nexttube.fmtDur
 import com.eqsvsall.nexttube.fmtViews
-import com.eqsvsall.nexttube.thumb
 import com.eqsvsall.nexttube.ui.theme.LocalPalette
-import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import androidx.compose.foundation.shape.CircleShape
 
 @Composable
-fun VideoCard(v: StreamInfoItem, index: Int = 0) {
+fun VideoCard(v: Vid, index: Int = 0) {
     val p = LocalPalette.current
     Column(
         Modifier
             .fillMaxWidth()
             .cardEnter(index)
-            .pressMotion { Store.openVideo(v.url, v.name ?: "") },
+            .pressMotion { Store.openVideo(v.url, v.title, v.thumb) },
     ) {
         Box(
             Modifier
@@ -63,7 +66,7 @@ fun VideoCard(v: StreamInfoItem, index: Int = 0) {
                 .background(p.overlay(0.08f)),
         ) {
             AsyncImage(
-                model = v.thumb(),
+                model = v.thumb,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -80,16 +83,16 @@ fun VideoCard(v: StreamInfoItem, index: Int = 0) {
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            v.name ?: "",
+            v.title,
             style = tx(15, p.ink, FontWeight.Medium),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         Spacer(Modifier.height(2.dp))
-        val views = if (v.viewCount >= 0) " • ${fmtViews(v.viewCount)} ditonton" else ""
+        val views = if (v.views >= 0) " • ${fmtViews(v.views)} ditonton" else ""
         Text(
-            (v.uploaderName ?: "") + views,
+            v.uploader + views,
             style = tx(12, p.muted),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -124,6 +127,8 @@ fun HomeScreen(top: Dp, bottom: Dp) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp),
             ) {
+                val topic = Store.topicLabel
+                if (topic != null) item { GlassChip(topic, true) { Store.pickCategory(0) } }
                 itemsIndexed(Store.categories) { i, c ->
                     GlassChip(c.first, Store.homeCat == i) { Store.pickCategory(i) }
                 }
@@ -138,6 +143,88 @@ fun HomeScreen(top: Dp, bottom: Dp) {
         }
         itemsIndexed(Store.home, key = { i, v -> "$i-${v.url}" }) { i, v -> VideoCard(v, i) }
     }
+}
+
+/** Daftar video dengan status muat / galat / kosong (dipakai Trending, Langganan, Riwayat, dll). */
+@Composable
+private fun VideoFeed(
+    top: Dp,
+    bottom: Dp,
+    items: List<Vid>,
+    loading: Boolean,
+    error: String?,
+    empty: String?,
+    onRetry: () -> Unit,
+    hasHeader: Boolean = false,
+    header: @Composable () -> Unit = {},
+) {
+    val p = LocalPalette.current
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        flingBehavior = rememberLenisFling(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        if (hasHeader) item { header() }
+        if (loading) {
+            item { Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) { Dots() } }
+        }
+        if (error != null && !loading) item { ErrorCard(error, onRetry) }
+        if (!loading && error == null && items.isEmpty() && empty != null) {
+            item { Text(empty, style = tx(15, p.muted), modifier = Modifier.padding(horizontal = 4.dp)) }
+        }
+        itemsIndexed(items, key = { i, v -> "$i-${v.url}" }) { i, v -> VideoCard(v, i) }
+    }
+}
+
+@Composable
+fun TrendingScreen(top: Dp, bottom: Dp) {
+    VideoFeed(top, bottom, Store.trending, Store.trendLoading, Store.trendError, null) { Store.loadTrending() }
+}
+
+@Composable
+fun SubsScreen(top: Dp, bottom: Dp) {
+    val p = LocalPalette.current
+    VideoFeed(
+        top, bottom, Store.subsFeed, Store.subsLoading, Store.subsError,
+        if (Lib.subs.isEmpty()) "Belum ada langganan. Buka sebuah video lalu tekan Berlangganan." else null,
+        onRetry = { Store.loadSubs() },
+        hasHeader = Lib.subs.isNotEmpty(),
+        header = {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
+                itemsIndexed(Lib.subs.toList()) { _, c -> ChannelBubble(c) }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ChannelBubble(c: Chan) {
+    val p = LocalPalette.current
+    Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        AsyncImage(
+            model = c.avatar,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(52.dp).clip(CircleShape).background(p.overlay(0.10f)),
+        )
+        Text(c.name, style = tx(11, p.soft), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+fun LibraryScreen(title: String, items: List<Vid>, empty: String, top: Dp, bottom: Dp, onClear: (() -> Unit)? = null) {
+    val p = LocalPalette.current
+    VideoFeed(
+        top, bottom, items.toList(), false, null, empty, onRetry = {},
+        hasHeader = true,
+        header = {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = tx(22, p.ink, FontWeight.Bold), modifier = Modifier.weight(1f).padding(start = 4.dp))
+                if (onClear != null && items.isNotEmpty()) GlassChip("Hapus semua", false) { onClear() }
+            }
+        },
+    )
 }
 
 @Composable

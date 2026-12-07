@@ -3,9 +3,11 @@
 Fork/modifikasi dari Next-Tube (SANN404 FORUM GROUP, Apache-2.0), ditulis ulang sebagai aplikasi Android native.
 
 - Tema hitam / putih / ikuti sistem (Pengaturan → Tampilan).
-- Header dan navigasi bawah memakai kaca cair Vyora (lensa + blur, Android 12+). Navigasi kecil, bisa digeser (drag) antar tab, mengecil saat scroll.
-- Beranda (kategori), Cari, Putar video (ExoPlayer, fullscreen), Pengaturan.
-- Belum ada: Shorts, langganan, SponsorBlock, putar di latar belakang, pagination.
+- Header kaca: menu di kiri (sidebar asli Next-Tube), nama di tengah, cari dan pengaturan di kanan.
+- Navigasi kaca Vyora: Beranda, Shorts, Langganan, Trending. Bisa digeser, mengecil saat scroll; kalau ada video yang sedang diputar, video mini muncul di kanannya.
+- Beranda (kategori + topik), Shorts (gulir vertikal), Langganan, Trending, Cari, Riwayat, Tonton nanti, Video disukai.
+- Halaman tonton: ExoPlayer, fullscreen, suka, berlangganan, bagikan, deskripsi, komentar, video terkait.
+- Belum ada: SponsorBlock, putar di latar belakang saat layar mati, balasan komentar, pagination.
 
 ## Rilis
 ```

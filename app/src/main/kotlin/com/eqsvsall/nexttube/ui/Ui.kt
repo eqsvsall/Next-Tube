@@ -113,6 +113,20 @@ fun GlassButton(text: String, modifier: Modifier = Modifier, filled: Boolean = t
     }
 }
 
+/** Tombol ikon bulat (header, sidebar). */
+@Composable
+fun IconBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, tint: Color = NextTubeInk, size: Dp = 36.dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size).clip(CircleShape).pressMotion {
+            Sfx.play("nav", 0.35f)
+            onClick()
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(size * 0.6f))
+    }
+}
+
 /** Tiga titik yang berdenyut saat memuat. */
 @Composable
 fun Dots() {

@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Prefs.load(this)
         Sfx.init(this)
+        Lib.load(this)
+        Hub.init(this)
         Store.start()
         if (savedInstanceState == null) Store.handleIntent(intent)
 
@@ -54,6 +56,11 @@ class MainActivity : ComponentActivity() {
                 MaterialTheme(colorScheme = scheme) { AppRoot() }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Hub.pause()
     }
 
     override fun onNewIntent(intent: Intent) {

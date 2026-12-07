@@ -15,7 +15,14 @@ import org.schabi.newpipe.extractor.localization.ContentCountry
 import org.schabi.newpipe.extractor.localization.Localization
 import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.channel.ChannelInfo
+import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo
+import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
+import org.schabi.newpipe.extractor.comments.CommentsInfo
+import org.schabi.newpipe.extractor.stream.Description
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import org.schabi.newpipe.extractor.stream.VideoStream
+import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 /** Pengunduh HTTP untuk NewPipeExtractor, memakai OkHttp. */
@@ -45,6 +52,8 @@ class DownloaderImpl(private val client: OkHttpClient) : Downloader() {
 /** Sumber video terpilih untuk pemutar. */
 class Src(val video: String, val audio: String?, val hls: Boolean, val label: String)
 
+class Cmt(val author: String, val text: String, val likes: Int, val date: String, val avatar: String?, val pinned: Boolean)
+
 object Yt {
     const val UA = "Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0"
     private var ready = false
@@ -59,47 +68,125 @@ object Yt {
         ready = true
     }
 
-    /** Beranda: coba halaman trending, kalau kosong pakai pencarian populer. */
-    suspend fun home(query: String?): List<StreamInfoItem> = withContext(Dispatchers.IO) {
+    private fun plain(d: Description?): String {
+        val c = d?.content ?: return ""
+        return if (d.type == Description.HTML) {
+            android.text.Html.fromHtml(c, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim()
+        } else c.trim()
+    }
+
+    /** Beranda: pencarian populer (kategori bisa mengganti kata kunci). */
+    suspend fun home(query: String?): List<Vid> = withContext(Dispatchers.IO) {
         init()
-        if (query != null) return@withContext searchBlocking(query)
-        val fromKiosk: List<StreamInfoItem> = try {
+        searchBlocking(query ?: "video populer indonesia")
+    }
+
+    /** Trending: halaman trending YouTube, kalau kosong pakai pencarian. */
+    suspend fun trending(): List<Vid> = withContext(Dispatchers.IO) {
+        init()
+        val fromKiosk: List<Vid> = try {
             val ex = ServiceList.YouTube.kioskList.defaultKioskExtractor
             ex.fetchPage()
-            ex.initialPage.items.filterIsInstance<StreamInfoItem>()
+            ex.initialPage.items.filterIsInstance<StreamInfoItem>().map { it.toVid() }
         } catch (e: Exception) {
             emptyList()
         }
-        if (fromKiosk.isNotEmpty()) fromKiosk else searchBlocking("video populer indonesia")
+        if (fromKiosk.isNotEmpty()) fromKiosk else searchBlocking("trending indonesia hari ini")
     }
 
-    suspend fun search(q: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
+    /** Shorts: video pendek (<= 70 detik) dari beberapa pencarian. */
+    suspend fun shorts(): List<Vid> = withContext(Dispatchers.IO) {
+        init()
+        val out = LinkedHashMap<String, Vid>()
+        for (q in listOf("shorts indonesia", "shorts lucu", "shorts viral")) {
+            try {
+                for (v in searchBlocking(q)) if (v.duration in 1..70) out.putIfAbsent(v.url, v)
+            } catch (_: Exception) {
+            }
+            if (out.size >= 12) break
+        }
+        out.values.toList()
+    }
+
+    suspend fun search(q: String): List<Vid> = withContext(Dispatchers.IO) {
         init()
         searchBlocking(q)
     }
 
-    private fun searchBlocking(q: String): List<StreamInfoItem> {
+    private fun searchBlocking(q: String): List<Vid> {
         val svc = ServiceList.YouTube
         val qh = svc.searchQHFactory.fromQuery(q, listOf("videos"), "")
-        return SearchInfo.getInfo(svc, qh).relatedItems.filterIsInstance<StreamInfoItem>()
+        return SearchInfo.getInfo(svc, qh).relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVid() }
     }
 
+    /** Video terbaru dari sebuah kanal. */
+    suspend fun channelVideos(c: Chan): List<Vid> = withContext(Dispatchers.IO) {
+        init()
+        val info = ChannelInfo.getInfo(c.url)
+        val tab = info.tabs.firstOrNull { it.contentFilters.contains(ChannelTabs.VIDEOS) }
+            ?: info.tabs.firstOrNull()
+            ?: return@withContext emptyList()
+        ChannelTabInfo.getInfo(ServiceList.YouTube, tab).relatedItems
+            .filterIsInstance<StreamInfoItem>()
+            .map { it.toVid(c.name) }
+    }
+
+    /** Info video; mencoba ulang bila YouTube menjawab "page needs to be reloaded" atau jaringan putus. */
     suspend fun info(url: String): StreamInfo = withContext(Dispatchers.IO) {
         init()
-        StreamInfo.getInfo(url)
+        var attempt = 0
+        while (true) {
+            try {
+                return@withContext StreamInfo.getInfo(url)
+            } catch (e: Throwable) {
+                attempt++
+                val m = e.message.orEmpty()
+                val again = m.contains("reload", ignoreCase = true) || e is java.io.IOException
+                if (!again || attempt >= 4) throw e
+                delay(600L * attempt)
+            }
+        }
+        throw IllegalStateException()
     }
 
-    /** Pilih stream: video-only + audio (kualitas tinggi), lalu video gabungan, lalu HLS. */
+    suspend fun comments(url: String): Pair<List<Cmt>, Boolean> = withContext(Dispatchers.IO) {
+        init()
+        val ci = CommentsInfo.getInfo(url)
+        if (ci.isCommentsDisabled) return@withContext Pair(emptyList<Cmt>(), true)
+        val list = ci.relatedItems.map {
+            Cmt(
+                author = it.uploaderName.orEmpty(),
+                text = plain(it.commentText),
+                likes = it.likeCount,
+                date = it.textualUploadDate.orEmpty(),
+                avatar = it.uploaderAvatars.maxByOrNull { a -> a.height }?.url,
+                pinned = it.isPinned,
+            )
+        }
+        Pair(list, false)
+    }
+
+    fun description(info: StreamInfo): String = plain(info.description)
+
+    /** Pilih stream: video-only + audio dulu (kualitas tinggi), lalu video gabungan, lalu HLS. */
     fun pick(info: StreamInfo, maxH: Int): Src? {
-        val audio = info.audioStreams
-            .filter { it.isUrl }
-            .maxByOrNull { (if (it.format == MediaFormat.M4A) 1_000_000 else 0) + it.averageBitrate }
-        val vo = info.videoOnlyStreams
-            .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height <= maxH }
-            .maxByOrNull { it.height }
-        if (vo != null && audio != null) return Src(vo.content, audio.content, false, "${vo.height}p")
-        val muxed = info.videoStreams.filter { it.isUrl }.maxByOrNull { it.height }
-        if (muxed != null) return Src(muxed.content, null, false, "${muxed.height}p")
+        val vs = info.videoOnlyStreams.filter { it.isUrl }
+        val aus = info.audioStreams.filter { it.isUrl }
+        fun best(list: List<VideoStream>): VideoStream? =
+            list.filter { it.height <= maxH }.maxByOrNull { it.height } ?: list.minByOrNull { it.height }
+
+        val v1 = best(vs.filter { it.format?.suffix == "mp4" })
+        val a1 = aus.filter { it.format?.suffix == "m4a" }.maxByOrNull { it.averageBitrate }
+        if (v1 != null && a1 != null) return Src(v1.content, a1.content, false, "${v1.height}p")
+
+        val v2 = best(vs.filter { it.format?.suffix == "webm" })
+        val a2 = aus.filter { it.format?.suffix == "webm" }.maxByOrNull { it.averageBitrate }
+        if (v2 != null && a2 != null) return Src(v2.content, a2.content, false, "${v2.height}p")
+
+        val muxed = info.videoStreams.filter { it.isUrl }
+        val m = best(muxed)
+        if (m != null) return Src(m.content, null, false, "${m.height}p")
+
         val hls = info.hlsUrl
         if (!hls.isNullOrBlank()) return Src(hls, null, true, "Live")
         return null
@@ -111,7 +198,16 @@ object Yt {
     }
 }
 
-fun StreamInfoItem.thumb(): String? = thumbnails.maxByOrNull { it.height }?.url
+fun List<org.schabi.newpipe.extractor.Image>.bestUrl(): String? = maxByOrNull { it.height }?.url
+
+fun StreamInfoItem.toVid(fallbackUploader: String? = null) = Vid(
+    url = url,
+    title = name ?: "",
+    uploader = uploaderName ?: fallbackUploader ?: "",
+    thumb = thumbnails.bestUrl(),
+    duration = duration,
+    views = viewCount,
+)
 
 fun fmtViews(n: Long): String = when {
     n < 0 -> ""
