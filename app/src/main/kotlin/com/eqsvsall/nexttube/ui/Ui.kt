@@ -41,6 +41,11 @@ import com.eqsvsall.nexttube.ui.theme.NextTubeBg
 import com.eqsvsall.nexttube.ui.theme.NextTubeInk
 import com.eqsvsall.nexttube.ui.theme.NextTubeMuted
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 
 fun tx(size: Int, color: Color, w: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = AppFont, fontSize = size.sp, color = color, fontWeight = w)
@@ -148,49 +153,14 @@ fun Dots() {
     }
 }
 
-/** Pembuka: logo muncul dari kecil, garis cahaya lewat, lalu memudar ke aplikasi. */
+/** Panggil [onMore] saat daftar hampir mencapai ujung bawah (gulir tanpa batas). */
 @Composable
-fun Splash(onDone: () -> Unit) {
-    val appear = remember { Animatable(0f) }
-    val sweep = remember { Animatable(0f) }
-    val out = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        appear.animateTo(1f, tween(650, easing = EaseEmphasized))
-        sweep.animateTo(1f, tween(700, easing = LinearEasing))
-        delay(120)
-        out.animateTo(1f, tween(380))
-        onDone()
-    }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer { alpha = 1f - out.value }
-            .background(Color(0xFF050505)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier.graphicsLayer {
-                alpha = appear.value
-                val s = 0.82f + 0.18f * appear.value
-                scaleX = s
-                scaleY = s
-            },
-            contentAlignment = Alignment.Center,
-        ) {
-            Logo(96.dp, Color(0xFFF4F4F2), Color(0xFF050505))
-        }
-        Canvas(Modifier.fillMaxSize()) {
-            val x = size.width * (-0.3f + 1.6f * sweep.value)
-            if (sweep.value in 0.01f..0.99f) {
-                drawRect(
-                    androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.10f), Color.Transparent),
-                        startX = x - 120f, endX = x + 120f,
-                    ),
-                    topLeft = Offset(x - 120f, size.height * 0.40f),
-                    size = Size(240f, size.height * 0.20f),
-                )
-            }
-        }
+fun LoadMore(state: LazyListState, onMore: () -> Unit) {
+    val cb = rememberUpdatedState(onMore)
+    LaunchedEffect(state) {
+        snapshotFlow {
+            val li = state.layoutInfo
+            li.totalItemsCount > 0 && (li.visibleItemsInfo.lastOrNull()?.index ?: 0) >= li.totalItemsCount - 3
+        }.distinctUntilChanged().filter { it }.collect { cb.value() }
     }
 }

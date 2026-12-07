@@ -17,6 +17,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import org.schabi.newpipe.extractor.Page
+import org.schabi.newpipe.extractor.comments.CommentsInfo
+import androidx.compose.runtime.mutableStateMapOf
 import org.schabi.newpipe.extractor.stream.StreamInfo
 
 /** Pengaturan yang tersimpan di perangkat. */
@@ -27,6 +30,7 @@ object Prefs {
     var quality by mutableIntStateOf(720)
     var sound by mutableStateOf(true)
     var liquid by mutableStateOf(true)
+    var sponsor by mutableStateOf(true)
 
     fun load(c: Context) {
         val s = c.getSharedPreferences("nexttube", Context.MODE_PRIVATE)
@@ -35,6 +39,7 @@ object Prefs {
         quality = s.getInt("quality", 720)
         sound = s.getBoolean("sound", true)
         liquid = s.getBoolean("liquid", true)
+        sponsor = s.getBoolean("sponsor", true)
     }
 
     fun save() {
@@ -43,6 +48,7 @@ object Prefs {
             ?.putInt("quality", quality)
             ?.putBoolean("sound", sound)
             ?.putBoolean("liquid", liquid)
+            ?.putBoolean("sponsor", sponsor)
             ?.apply()
     }
 }
@@ -188,6 +194,12 @@ class WatchState(val url: String, val title: String, val thumb: String?) {
     var commentsLoading by mutableStateOf(false)
     var commentsError by mutableStateOf<String?>(null)
     var commentsDisabled by mutableStateOf(false)
+    var commentsInfo: CommentsInfo? = null
+    var commentsNext by mutableStateOf<Page?>(null)
+    var commentsMoreLoading by mutableStateOf(false)
+    val replies = mutableStateMapOf<String, List<Cmt>>()
+    val repliesLoading = mutableStateMapOf<String, Boolean>()
+    val repliesNext = mutableStateMapOf<String, Page?>()
 }
 
 /** Semua state aplikasi di satu tempat (Activity tidak dibuat ulang saat layar diputar). */
@@ -202,6 +214,8 @@ object Store {
     var home by mutableStateOf<List<Vid>>(emptyList())
     var homeLoading by mutableStateOf(false)
     var homeError by mutableStateOf<String?>(null)
+    var homePage by mutableStateOf<Page?>(null)
+    var homeMore by mutableStateOf(false)
     var homeCat by mutableIntStateOf(0)          // -1 = topik dari sidebar
     var topicLabel by mutableStateOf<String?>(null)
     private var topicQuery: String? = null
@@ -209,6 +223,8 @@ object Store {
     var trending by mutableStateOf<List<Vid>>(emptyList())
     var trendLoading by mutableStateOf(false)
     var trendError by mutableStateOf<String?>(null)
+    var trendPage by mutableStateOf<Page?>(null)
+    var trendMore by mutableStateOf(false)
 
     var shorts by mutableStateOf<List<Vid>>(emptyList())
     var shortsLoading by mutableStateOf(false)
@@ -223,6 +239,8 @@ object Store {
     var searching by mutableStateOf(false)
     var searchError by mutableStateOf<String?>(null)
     var searched by mutableStateOf(false)
+    var searchPage by mutableStateOf<Page?>(null)
+    var searchMore by mutableStateOf(false)
 
     var watch by mutableStateOf<WatchState?>(null)
     var watchOpen by mutableStateOf(false)
@@ -253,15 +271,40 @@ object Store {
         homeLoading = true
         homeError = null
         val q = if (homeCat >= 0) categories[homeCat].second else topicQuery
+        homePage = null
         scope.launch {
             try {
-                home = Yt.home(q)
+                val r = Yt.home(q)
+                home = r.items
+                homePage = r.next
                 if (home.isEmpty()) homeError = "Tidak ada video yang bisa dimuat."
             } catch (e: Throwable) {
                 homeError = Yt.message(e)
                 Sfx.play("err")
             }
             homeLoading = false
+        }
+    }
+
+    private fun merge(old: List<Vid>, add: List<Vid>): List<Vid> {
+        val seen = old.mapTo(HashSet()) { it.url }
+        return old + add.filter { seen.add(it.url) }
+    }
+
+    fun loadMoreHome() {
+        val pg = homePage ?: return
+        if (homeMore || homeLoading) return
+        homeMore = true
+        val q = if (homeCat >= 0) categories[homeCat].second else topicQuery
+        scope.launch {
+            try {
+                val r = Yt.home(q, pg)
+                home = merge(home, r.items)
+                homePage = r.next
+            } catch (_: Throwable) {
+                homePage = null
+            }
+            homeMore = false
         }
     }
 
@@ -288,13 +331,31 @@ object Store {
         trendError = null
         scope.launch {
             try {
-                trending = Yt.trending()
+                val r = Yt.trending()
+                trending = r.items
+                trendPage = r.next
                 if (trending.isEmpty()) trendError = "Tidak ada video trending."
             } catch (e: Throwable) {
                 trendError = Yt.message(e)
                 Sfx.play("err")
             }
             trendLoading = false
+        }
+    }
+
+    fun loadMoreTrending() {
+        val pg = trendPage ?: return
+        if (trendMore || trendLoading) return
+        trendMore = true
+        scope.launch {
+            try {
+                val r = Yt.trending(pg)
+                trending = merge(trending, r.items)
+                trendPage = r.next
+            } catch (_: Throwable) {
+                trendPage = null
+            }
+            trendMore = false
         }
     }
 
@@ -353,13 +414,32 @@ object Store {
         searched = true
         scope.launch {
             try {
-                results = Yt.search(q)
+                val r = Yt.search(q)
+                results = r.items
+                searchPage = r.next
             } catch (e: Throwable) {
                 searchError = Yt.message(e)
                 results = emptyList()
                 Sfx.play("err")
             }
             searching = false
+        }
+    }
+
+    fun loadMoreSearch() {
+        val pg = searchPage ?: return
+        if (searchMore || searching) return
+        searchMore = true
+        val q = query.trim()
+        scope.launch {
+            try {
+                val r = Yt.search(q, pg)
+                results = merge(results, r.items)
+                searchPage = r.next
+            } catch (_: Throwable) {
+                searchPage = null
+            }
+            searchMore = false
         }
     }
 
@@ -385,7 +465,10 @@ object Store {
                     w.error = "Tidak ada stream yang bisa diputar untuk video ini."
                 } else {
                     w.src = src
-                    Hub.play(src)
+                    Hub.play(src, info.name ?: title, info.uploaderName.orEmpty(), info.thumbnails.bestUrl() ?: thumb)
+                }
+                if (Prefs.sponsor) {
+                    scope.launch { Hub.segments = Yt.sponsorSegments(info.id) }
                 }
                 Lib.addHistory(
                     Vid(url, info.name ?: title, info.uploaderName.orEmpty(), info.thumbnails.bestUrl() ?: thumb, info.duration, info.viewCount),
@@ -403,13 +486,54 @@ object Store {
         w.commentsError = null
         scope.launch {
             try {
-                val (list, disabled) = Yt.comments(w.url)
-                w.comments = list
-                w.commentsDisabled = disabled
+                val r = Yt.comments(w.url)
+                w.comments = r.items
+                w.commentsDisabled = r.disabled
+                w.commentsInfo = r.info
+                w.commentsNext = r.next
             } catch (e: Throwable) {
                 w.commentsError = Yt.message(e)
             }
             w.commentsLoading = false
+        }
+    }
+
+    fun loadMoreComments(w: WatchState) {
+        val ci = w.commentsInfo ?: return
+        val pg = w.commentsNext ?: return
+        if (w.commentsMoreLoading) return
+        w.commentsMoreLoading = true
+        scope.launch {
+            try {
+                val (items, next) = Yt.moreComments(ci, pg)
+                val seen = w.comments.mapTo(HashSet()) { it.key }
+                w.comments = w.comments + items.filter { seen.add(it.key) }
+                w.commentsNext = next
+            } catch (_: Throwable) {
+                w.commentsNext = null
+            }
+            w.commentsMoreLoading = false
+        }
+    }
+
+    /** Balasan sebuah komentar (halaman pertama atau lanjutannya). */
+    fun loadReplies(w: WatchState, c: Cmt) {
+        val ci = w.commentsInfo ?: return
+        val k = c.key
+        if (w.repliesLoading[k] == true) return
+        val pg = if (w.replies.containsKey(k)) w.repliesNext[k] else c.replies
+        if (pg == null) return
+        w.repliesLoading[k] = true
+        scope.launch {
+            try {
+                val (items, next) = Yt.moreComments(ci, pg)
+                w.replies[k] = (w.replies[k] ?: emptyList()) + items
+                w.repliesNext[k] = next
+            } catch (_: Throwable) {
+                w.repliesNext[k] = null
+                if (!w.replies.containsKey(k)) w.replies[k] = emptyList()
+            }
+            w.repliesLoading[k] = false
         }
     }
 

@@ -103,22 +103,46 @@ private fun VideoSurface(full: Boolean, onFull: (Boolean) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun CommentRow(c: Cmt) {
+private fun CommentRow(c: Cmt, w: WatchState, depth: Int = 0) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        AsyncImage(
-            model = c.avatar,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(34.dp).clip(CircleShape).background(p.overlay(0.10f)),
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                (if (c.pinned) "Disematkan • " else "") + c.author + (if (c.date.isNotEmpty()) " • ${c.date}" else ""),
-                style = tx(12, p.muted), maxLines = 1, overflow = TextOverflow.Ellipsis,
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AsyncImage(
+                model = c.avatar,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(if (depth == 0) 34.dp else 26.dp).clip(CircleShape).background(p.overlay(0.10f)),
             )
-            Text(c.text, style = tx(14, p.ink))
-            if (c.likes > 0) Text("${fmtViews(c.likes.toLong())} suka", style = tx(12, p.muted))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    (if (c.pinned) "Disematkan • " else "") + c.author + (if (c.date.isNotEmpty()) " • ${c.date}" else ""),
+                    style = tx(12, p.muted), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(c.text, style = tx(14, p.ink))
+                if (c.likes > 0) Text("${fmtViews(c.likes.toLong())} suka", style = tx(12, p.muted))
+            }
+        }
+        if (depth == 0 && c.replyCount > 0) {
+            val k = c.key
+            val loaded = w.replies[k]
+            Column(Modifier.padding(start = 46.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                loaded?.forEach { CommentRow(it, w, 1) }
+                if (w.repliesLoading[k] == true) {
+                    Dots()
+                } else if (loaded == null) {
+                    Text(
+                        "Lihat ${c.replyCount} balasan",
+                        style = tx(13, p.soft, FontWeight.Medium),
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressMotion { Store.loadReplies(w, c) }.padding(vertical = 4.dp),
+                    )
+                } else if (w.repliesNext[k] != null) {
+                    Text(
+                        "Balasan lainnya",
+                        style = tx(13, p.soft, FontWeight.Medium),
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressMotion { Store.loadReplies(w, c) }.padding(vertical = 4.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -179,6 +203,15 @@ fun WatchScreen(w: WatchState) {
                                 Text(Hub.error ?: "", style = tx(14, Color.White))
                                 GlassButton("Ulangi", filled = false) { Store.retryWatch() }
                             }
+                        }
+                        Hub.skipNote?.let { note ->
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 44.dp)
+                                    .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(50))
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                            ) { Text(note, style = tx(12, Color.White, FontWeight.Medium)) }
                         }
                         Box(
                             Modifier
@@ -268,7 +301,14 @@ fun WatchScreen(w: WatchState) {
                                 GlassChip("Coba lagi", false) { Store.loadComments(w) }
                             }
                             w.comments.isEmpty() -> Text("Belum ada komentar.", style = tx(13, p.muted))
-                            else -> w.comments.take(40).forEach { CommentRow(it) }
+                            else -> {
+                                w.comments.forEach { CommentRow(it, w) }
+                                if (w.commentsMoreLoading) {
+                                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Dots() }
+                                } else if (w.commentsNext != null) {
+                                    GlassChip("Komentar lainnya", false) { Store.loadMoreComments(w) }
+                                }
+                            }
                         }
                     }
                 }

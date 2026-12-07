@@ -19,7 +19,10 @@ import org.schabi.newpipe.extractor.channel.ChannelInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
 import org.schabi.newpipe.extractor.comments.CommentsInfo
+import org.schabi.newpipe.extractor.Page
+import org.schabi.newpipe.extractor.comments.CommentsInfoItem
 import org.schabi.newpipe.extractor.stream.Description
+import org.json.JSONArray
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.VideoStream
 import kotlinx.coroutines.delay
@@ -52,46 +55,76 @@ class DownloaderImpl(private val client: OkHttpClient) : Downloader() {
 /** Sumber video terpilih untuk pemutar. */
 class Src(val video: String, val audio: String?, val hls: Boolean, val label: String)
 
-class Cmt(val author: String, val text: String, val likes: Int, val date: String, val avatar: String?, val pinned: Boolean)
+class Cmt(
+    val author: String,
+    val text: String,
+    val likes: Int,
+    val date: String,
+    val avatar: String?,
+    val pinned: Boolean,
+    val replyCount: Int = 0,
+    val replies: Page? = null,
+) {
+    val key: String get() = "$author|$date|${text.hashCode()}"
+}
+
+class VidPage(val items: List<Vid>, val next: Page?)
+class CmtPage(val info: CommentsInfo?, val items: List<Cmt>, val next: Page?, val disabled: Boolean)
 
 object Yt {
     const val UA = "Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0"
     private var ready = false
 
-    private fun init() {
-        if (ready) return
-        val client = OkHttpClient.Builder()
+    private val client: OkHttpClient by lazy {
+        OkHttpClient.Builder()
             .readTimeout(30, TimeUnit.SECONDS)
             .connectTimeout(20, TimeUnit.SECONDS)
             .build()
+    }
+    private var kiosk: org.schabi.newpipe.extractor.kiosk.KioskExtractor<*>? = null
+    private const val TREND_Q = "trending indonesia hari ini"
+
+    private fun init() {
+        if (ready) return
         NewPipe.init(DownloaderImpl(client), Localization("id", "ID"), ContentCountry("ID"))
         ready = true
     }
 
     private fun plain(d: Description?): String {
         val c = d?.content ?: return ""
-        return if (d.type == Description.HTML) {
+        return if (d.type == 1) {
             android.text.Html.fromHtml(c, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim()
         } else c.trim()
     }
 
-    /** Beranda: pencarian populer (kategori bisa mengganti kata kunci). */
-    suspend fun home(query: String?): List<Vid> = withContext(Dispatchers.IO) {
-        init()
-        searchBlocking(query ?: "video populer indonesia")
-    }
+    /** Beranda: pencarian (kategori / topik mengganti kata kunci), bisa lanjut halaman berikutnya. */
+    suspend fun home(query: String?, page: Page? = null): VidPage = searchPaged(query ?: "video populer indonesia", page)
 
-    /** Trending: halaman trending YouTube, kalau kosong pakai pencarian. */
-    suspend fun trending(): List<Vid> = withContext(Dispatchers.IO) {
+    /** Trending: halaman trending YouTube; bila kosong pakai pencarian. */
+    suspend fun trending(page: Page? = null): VidPage = withContext(Dispatchers.IO) {
         init()
-        val fromKiosk: List<Vid> = try {
-            val ex = ServiceList.YouTube.kioskList.defaultKioskExtractor
-            ex.fetchPage()
-            ex.initialPage.items.filterIsInstance<StreamInfoItem>().map { it.toVid() }
-        } catch (e: Exception) {
-            emptyList()
+        if (page == null) {
+            kiosk = null
+            try {
+                val ex = ServiceList.YouTube.kioskList.defaultKioskExtractor
+                ex.fetchPage()
+                val first = ex.initialPage
+                val items = first.items.filterIsInstance<StreamInfoItem>().map { it.toVid() }
+                if (items.isNotEmpty()) {
+                    kiosk = ex
+                    return@withContext VidPage(items, first.nextPage)
+                }
+            } catch (_: Exception) {
+            }
+            return@withContext searchPagedBlocking(TREND_Q, null)
         }
-        if (fromKiosk.isNotEmpty()) fromKiosk else searchBlocking("trending indonesia hari ini")
+        val ex = kiosk
+        if (ex != null) {
+            val pg = ex.getPage(page)
+            VidPage(pg.items.filterIsInstance<StreamInfoItem>().map { it.toVid() }, pg.nextPage)
+        } else {
+            searchPagedBlocking(TREND_Q, page)
+        }
     }
 
     /** Shorts: video pendek (<= 70 detik) dari beberapa pencarian. */
@@ -108,16 +141,26 @@ object Yt {
         out.values.toList()
     }
 
-    suspend fun search(q: String): List<Vid> = withContext(Dispatchers.IO) {
+    suspend fun search(q: String, page: Page? = null): VidPage = searchPaged(q, page)
+
+    suspend fun searchPaged(q: String, page: Page?): VidPage = withContext(Dispatchers.IO) {
         init()
-        searchBlocking(q)
+        searchPagedBlocking(q, page)
     }
 
-    private fun searchBlocking(q: String): List<Vid> {
+    private fun searchPagedBlocking(q: String, page: Page?): VidPage {
         val svc = ServiceList.YouTube
         val qh = svc.searchQHFactory.fromQuery(q, listOf("videos"), "")
-        return SearchInfo.getInfo(svc, qh).relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVid() }
+        return if (page == null) {
+            val info = SearchInfo.getInfo(svc, qh)
+            VidPage(info.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVid() }, info.nextPage)
+        } else {
+            val pg = SearchInfo.getMoreItems(svc, qh, page)
+            VidPage(pg.items.filterIsInstance<StreamInfoItem>().map { it.toVid() }, pg.nextPage)
+        }
     }
+
+    private fun searchBlocking(q: String): List<Vid> = searchPagedBlocking(q, null).items
 
     /** Video terbaru dari sebuah kanal. */
     suspend fun channelVideos(c: Chan): List<Vid> = withContext(Dispatchers.IO) {
@@ -149,21 +192,56 @@ object Yt {
         throw IllegalStateException()
     }
 
-    suspend fun comments(url: String): Pair<List<Cmt>, Boolean> = withContext(Dispatchers.IO) {
+    private fun toCmt(it: CommentsInfoItem) = Cmt(
+        author = it.uploaderName.orEmpty(),
+        text = plain(it.commentText),
+        likes = it.likeCount,
+        date = it.textualUploadDate.orEmpty(),
+        avatar = it.uploaderAvatars.maxByOrNull { a -> a.height }?.url,
+        pinned = it.isPinned,
+        replyCount = it.replyCount,
+        replies = it.replies,
+    )
+
+    suspend fun comments(url: String): CmtPage = withContext(Dispatchers.IO) {
         init()
         val ci = CommentsInfo.getInfo(url)
-        if (ci.isCommentsDisabled) return@withContext Pair(emptyList<Cmt>(), true)
-        val list = ci.relatedItems.map {
-            Cmt(
-                author = it.uploaderName.orEmpty(),
-                text = plain(it.commentText),
-                likes = it.likeCount,
-                date = it.textualUploadDate.orEmpty(),
-                avatar = it.uploaderAvatars.maxByOrNull { a -> a.height }?.url,
-                pinned = it.isPinned,
+        if (ci.isCommentsDisabled) return@withContext CmtPage(null, emptyList(), null, true)
+        CmtPage(ci, ci.relatedItems.map { toCmt(it) }, ci.nextPage, false)
+    }
+
+    /** Komentar berikutnya, atau balasan sebuah komentar (page = cmt.replies). */
+    suspend fun moreComments(ci: CommentsInfo, page: Page): Pair<List<Cmt>, Page?> = withContext(Dispatchers.IO) {
+        init()
+        val pg = CommentsInfo.getMoreItems(ServiceList.YouTube, ci, page)
+        Pair(pg.items.map { toCmt(it) }, pg.nextPage)
+    }
+
+    /** SponsorBlock: segmen [mulai, akhir] dalam milidetik yang boleh dilewati. */
+    suspend fun sponsorSegments(videoId: String): List<LongArray> = withContext(Dispatchers.IO) {
+        try {
+            val cats = java.net.URLEncoder.encode(
+                "[\"sponsor\",\"selfpromo\",\"interaction\",\"intro\",\"outro\",\"preview\"]", "UTF-8",
             )
+            val req = okhttp3.Request.Builder()
+                .url("https://sponsor.ajay.app/api/skipSegments?videoID=$videoId&categories=$cats")
+                .header("User-Agent", "NextTube")
+                .build()
+            client.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) return@use emptyList<LongArray>()
+                val arr = JSONArray(r.body?.string().orEmpty())
+                val out = ArrayList<LongArray>()
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    if (o.optString("actionType", "skip") != "skip") continue
+                    val seg = o.getJSONArray("segment")
+                    out.add(longArrayOf((seg.getDouble(0) * 1000).toLong(), (seg.getDouble(1) * 1000).toLong()))
+                }
+                out
+            }
+        } catch (_: Throwable) {
+            emptyList()
         }
-        Pair(list, false)
     }
 
     fun description(info: StreamInfo): String = plain(info.description)

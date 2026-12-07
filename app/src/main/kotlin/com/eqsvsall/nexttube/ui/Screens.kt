@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -116,8 +117,11 @@ fun ErrorCard(msg: String, onRetry: () -> Unit) {
 
 @Composable
 fun HomeScreen(top: Dp, bottom: Dp) {
+    val state = rememberLazyListState()
+    LoadMore(state) { Store.loadMoreHome() }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = state,
         flingBehavior = rememberLenisFling(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -142,6 +146,9 @@ fun HomeScreen(top: Dp, bottom: Dp) {
             item { ErrorCard(err) { Store.loadHome() } }
         }
         itemsIndexed(Store.home, key = { i, v -> "$i-${v.url}" }) { i, v -> VideoCard(v, i) }
+        if (Store.homeMore) {
+            item { Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { Dots() } }
+        }
     }
 }
 
@@ -157,10 +164,15 @@ private fun VideoFeed(
     onRetry: () -> Unit,
     hasHeader: Boolean = false,
     header: @Composable () -> Unit = {},
+    more: (() -> Unit)? = null,
+    moreLoading: Boolean = false,
 ) {
     val p = LocalPalette.current
+    val state = rememberLazyListState()
+    if (more != null) LoadMore(state) { more() }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = state,
         flingBehavior = rememberLenisFling(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -174,12 +186,20 @@ private fun VideoFeed(
             item { Text(empty, style = tx(15, p.muted), modifier = Modifier.padding(horizontal = 4.dp)) }
         }
         itemsIndexed(items, key = { i, v -> "$i-${v.url}" }) { i, v -> VideoCard(v, i) }
+        if (moreLoading) {
+            item { Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { Dots() } }
+        }
     }
 }
 
 @Composable
 fun TrendingScreen(top: Dp, bottom: Dp) {
-    VideoFeed(top, bottom, Store.trending, Store.trendLoading, Store.trendError, null) { Store.loadTrending() }
+    VideoFeed(
+        top, bottom, Store.trending, Store.trendLoading, Store.trendError, null,
+        onRetry = { Store.loadTrending() },
+        more = { Store.loadMoreTrending() },
+        moreLoading = Store.trendMore,
+    )
 }
 
 @Composable
@@ -231,8 +251,11 @@ fun LibraryScreen(title: String, items: List<Vid>, empty: String, top: Dp, botto
 fun SearchScreen(top: Dp, bottom: Dp) {
     val p = LocalPalette.current
     val focus = LocalFocusManager.current
+    val state = rememberLazyListState()
+    LoadMore(state) { Store.loadMoreSearch() }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = state,
         flingBehavior = rememberLenisFling(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -276,6 +299,9 @@ fun SearchScreen(top: Dp, bottom: Dp) {
             item { Text("Tidak ada hasil.", style = tx(15, p.muted)) }
         }
         itemsIndexed(Store.results, key = { i, v -> "$i-${v.url}" }) { i, v -> VideoCard(v, i) }
+        if (Store.searchMore) {
+            item { Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { Dots() } }
+        }
     }
 }
 
@@ -326,7 +352,16 @@ fun SettingsScreen(top: Dp, bottom: Dp) {
             }
         }
         item {
-            Group("Suara tombol", 2) {
+            Group("Lewati sponsor (SponsorBlock)", 2) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassChip("Nyala", Prefs.sponsor) { Prefs.sponsor = true; Prefs.save() }
+                    GlassChip("Mati", !Prefs.sponsor) { Prefs.sponsor = false; Prefs.save() }
+                }
+                Text("Otomatis melewati bagian sponsor, promosi, intro, dan outro. Berlaku di video berikutnya.", style = tx(13, p.muted))
+            }
+        }
+        item {
+            Group("Suara tombol", 3) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassChip("Nyala", Prefs.sound) { Prefs.sound = true; Prefs.save(); Sfx.play("ok") }
                     GlassChip("Mati", !Prefs.sound) { Prefs.sound = false; Prefs.save() }
@@ -334,7 +369,7 @@ fun SettingsScreen(top: Dp, bottom: Dp) {
             }
         }
         item {
-            Group("Tentang", 3) {
+            Group("Tentang", 4) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Logo(44.dp)
                     Column {

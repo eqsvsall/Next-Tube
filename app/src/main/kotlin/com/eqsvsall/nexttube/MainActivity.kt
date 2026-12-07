@@ -19,6 +19,8 @@ import com.eqsvsall.nexttube.ui.theme.LightPalette
 import com.eqsvsall.nexttube.ui.theme.LocalPalette
 
 class MainActivity : ComponentActivity() {
+    private val notifPerm = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -26,6 +28,10 @@ class MainActivity : ComponentActivity() {
         Sfx.init(this)
         Lib.load(this)
         Hub.init(this)
+        Hub.connectService(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         Store.start()
         if (savedInstanceState == null) Store.handleIntent(intent)
 
@@ -56,11 +62,6 @@ class MainActivity : ComponentActivity() {
                 MaterialTheme(colorScheme = scheme) { AppRoot() }
             }
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        Hub.pause()
     }
 
     override fun onNewIntent(intent: Intent) {
