@@ -172,16 +172,7 @@ fun VyoraFloatingNavBar(
                 val color = inks.getValue(item.route).value
                 tab(
                     key = item.route,
-                    title = {
-                        Text(
-                            text = item.label,
-                            color = color,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    },
+                    title = {},
                     icon = {
                         Icon(
                             imageVector = item.icon,
