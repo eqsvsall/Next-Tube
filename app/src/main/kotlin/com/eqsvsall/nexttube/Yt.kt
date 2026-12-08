@@ -92,7 +92,7 @@ object Yt {
 
     private fun plain(d: Description?): String {
         val c = d?.content ?: return ""
-        return if (d.type == 1) {
+        return if (d.type.name == "HTML") {
             android.text.Html.fromHtml(c, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim()
         } else c.trim()
     }
