@@ -81,7 +81,7 @@ fun VyoraFloatingNavBar(
 
     val tabBarContentModifier = if (useGlass) {
         Modifier.liquidGlass(
-            config = glassConfig,
+            config = glassConfig.copy(lensHeight = 0.15f, lensAmount = 0.2f),
             shape = NavBarShape,
             highlightAlpha = 0.45f,
             frozen = glassFrozen,
@@ -93,7 +93,7 @@ fun VyoraFloatingNavBar(
     val miniGlass = glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER) && isGlassAllowed()
     val accessoryGlassModifier = if (miniGlass) {
         Modifier.liquidGlass(
-            config = glassConfig,
+            config = glassConfig.copy(lensHeight = 0.15f, lensAmount = 0.2f),
             shape = NavBarShape,
             highlightAlpha = 0.45f,
             frozen = glassFrozen,
@@ -178,7 +178,7 @@ fun VyoraFloatingNavBar(
                             imageVector = item.icon,
                             contentDescription = item.label,
                             tint = color,
-                            modifier = Modifier.size(26.dp),
+                            modifier = Modifier.size(30.dp),
                         )
                     },
                     onClick = { navigate(item) },

@@ -220,10 +220,10 @@ private fun GeometricTabContent(
     titleFraction: () -> Float,
 ) {
     Layout(content = {
-        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { icon() }
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { icon() }
         Box(Modifier.graphicsLayer { alpha = titleFraction() }) { title() }
     }) { children, constraints ->
-        val iconPlaceable = children[0].measure(Constraints.fixed(26.dp.roundToPx(), 26.dp.roundToPx()))
+        val iconPlaceable = children[0].measure(Constraints.fixed(30.dp.roundToPx(), 30.dp.roundToPx()))
         val titlePlaceable = children[1].measure(Constraints(maxWidth = constraints.maxWidth))
         val gap = 2.dp.roundToPx()
         val fullTop = (constraints.maxHeight - iconPlaceable.height - gap - titlePlaceable.height) / 2f
