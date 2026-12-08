@@ -241,6 +241,34 @@ object Store {
     var searched by mutableStateOf(false)
     var searchPage by mutableStateOf<Page?>(null)
     var searchMore by mutableStateOf(false)
+    var suggestions by mutableStateOf<List<String>>(emptyList())
+    private var sugJob: kotlinx.coroutines.Job? = null
+
+    /** Dipanggil tiap huruf diketik: tampilkan saran setelah jeda singkat. */
+    fun onQuery(v: String) {
+        query = v
+        sugJob?.cancel()
+        val q = v.trim()
+        if (q.isEmpty()) {
+            suggestions = emptyList()
+            return
+        }
+        sugJob = scope.launch {
+            kotlinx.coroutines.delay(200)
+            suggestions = Yt.suggest(q)
+        }
+    }
+
+    fun clearQuery() {
+        sugJob?.cancel()
+        query = ""
+        suggestions = emptyList()
+    }
+
+    fun pickSuggestion(s: String) {
+        query = s
+        runSearch()
+    }
 
     var watch by mutableStateOf<WatchState?>(null)
     var watchOpen by mutableStateOf(false)
@@ -409,6 +437,8 @@ object Store {
     fun runSearch() {
         val q = query.trim()
         if (q.isEmpty()) return
+        sugJob?.cancel()
+        suggestions = emptyList()
         searching = true
         searchError = null
         searched = true

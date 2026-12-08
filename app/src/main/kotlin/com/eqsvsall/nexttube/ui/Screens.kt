@@ -1,6 +1,11 @@
 package com.eqsvsall.nexttube.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -262,29 +267,56 @@ fun SearchScreen(top: Dp, bottom: Dp) {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BasicTextField(
-                    value = Store.query,
-                    onValueChange = { Store.query = it },
-                    singleLine = true,
-                    textStyle = tx(16, p.ink),
-                    cursorBrush = SolidColor(p.ink),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        focus.clearFocus()
-                        Store.runSearch()
-                    }),
-                    modifier = Modifier
-                        .weight(1f)
-                        .thinGlass(RoundedCornerShape(50))
-                        .padding(horizontal = 18.dp, vertical = 13.dp),
-                    decorationBox = { inner ->
-                        if (Store.query.isEmpty()) Text("Cari video", style = tx(16, p.muted))
-                        inner()
-                    },
-                )
+                Row(
+                    Modifier.weight(1f).thinGlass(RoundedCornerShape(50)).padding(start = 18.dp, end = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicTextField(
+                        value = Store.query,
+                        onValueChange = { Store.onQuery(it) },
+                        singleLine = true,
+                        textStyle = tx(16, p.ink),
+                        cursorBrush = SolidColor(p.ink),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = {
+                            focus.clearFocus()
+                            Store.runSearch()
+                        }),
+                        modifier = Modifier.weight(1f).padding(vertical = 13.dp),
+                        decorationBox = { inner ->
+                            if (Store.query.isEmpty()) Text("Cari video", style = tx(16, p.muted))
+                            inner()
+                        },
+                    )
+                    if (Store.query.isNotEmpty()) {
+                        IconBtn(Icons.Rounded.Close, "Hapus teks", tint = p.muted, size = 36.dp) { Store.clearQuery() }
+                    }
+                }
                 GlassButton("Cari") {
                     focus.clearFocus()
                     Store.runSearch()
+                }
+            }
+        }
+        if (Store.suggestions.isNotEmpty()) {
+            item {
+                Column(Modifier.fillMaxWidth().thinGlass(RoundedCornerShape(24.dp)).padding(vertical = 6.dp)) {
+                    Store.suggestions.take(8).forEach { s ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    focus.clearFocus()
+                                    Store.pickSuggestion(s)
+                                }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(Icons.Rounded.Search, null, tint = p.muted, modifier = Modifier.size(18.dp))
+                            Text(s, style = tx(15, p.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }

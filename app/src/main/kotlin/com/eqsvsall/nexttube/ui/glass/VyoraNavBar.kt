@@ -160,8 +160,8 @@ fun VyoraFloatingNavBar(
                 accessoryBackgroundColor = Color.Transparent,
             ),
             sizes = FloatingTabBarDefaults.sizes(
-                tabBarContentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
-                tabExpandedContentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                tabBarContentPadding = PaddingValues(vertical = 4.dp, horizontal = 4.dp),
+                tabExpandedContentPadding = PaddingValues(vertical = 11.dp, horizontal = 4.dp),
                 tabInlineContentPadding = PaddingValues(8.dp),
                 tabWidth = tabWidth,
             ),

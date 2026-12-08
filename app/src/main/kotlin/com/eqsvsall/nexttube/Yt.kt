@@ -143,6 +143,15 @@ object Yt {
 
     suspend fun search(q: String, page: Page? = null): VidPage = searchPaged(q, page)
 
+    /** Saran pencarian saat mengetik (dari YouTube lewat extractor). */
+    suspend fun suggest(q: String): List<String> = withContext(Dispatchers.IO) {
+        try {
+            ServiceList.YouTube.suggestionExtractor.suggestionList(q).filter { it.isNotBlank() }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
     suspend fun searchPaged(q: String, page: Page?): VidPage = withContext(Dispatchers.IO) {
         init()
         searchPagedBlocking(q, page)
