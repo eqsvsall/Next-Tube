@@ -145,7 +145,7 @@ fun VyoraFloatingNavBar(
             // No standalone button in Vlown's: the tabs share the whole bar, centred and a bit wider.
             val reserve = if (standalone == null) 12.dp else NavBarStandaloneReserve
             ((maxWidth - reserve) / tabs.size)
-                .coerceIn(NavBarMinTabWidth, if (standalone == null) 76.dp else FloatingTabBarDefaults.TabWidth)
+                .coerceIn(NavBarMinTabWidth, if (standalone == null) 84.dp else FloatingTabBarDefaults.TabWidth)
         }
 
         FloatingTabBar(
@@ -160,8 +160,8 @@ fun VyoraFloatingNavBar(
                 accessoryBackgroundColor = Color.Transparent,
             ),
             sizes = FloatingTabBarDefaults.sizes(
-                tabBarContentPadding = PaddingValues(vertical = 8.dp, horizontal = 3.dp),
-                tabExpandedContentPadding = PaddingValues(vertical = 3.dp, horizontal = 4.dp),
+                tabBarContentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                tabExpandedContentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
                 tabInlineContentPadding = PaddingValues(8.dp),
                 tabWidth = tabWidth,
             ),
@@ -178,7 +178,7 @@ fun VyoraFloatingNavBar(
                             imageVector = item.icon,
                             contentDescription = item.label,
                             tint = color,
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(26.dp),
                         )
                     },
                     onClick = { navigate(item) },

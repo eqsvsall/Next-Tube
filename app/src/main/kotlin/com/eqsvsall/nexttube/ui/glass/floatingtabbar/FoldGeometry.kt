@@ -23,6 +23,7 @@ internal fun foldGeometry(
     spacing: Int,
     playerHeight: Int,
     hasPlayer: Boolean,
+    hasSearch: Boolean = true,
     fold: Float,
     search: Float,
     selectedRestCenter: Float,
@@ -35,8 +36,8 @@ internal fun foldGeometry(
     val circle = rowHeight.coerceAtMost(width)
     val rowY = if (hasPlayer) ((playerHeight + spacing) * (1f - p)).roundToInt() else 0
 
-    val restCluster = (restPillWidth + spacing + expandedRowHeight).coerceAtMost(width)
-    val restPill = (restCluster - spacing - expandedRowHeight).coerceAtLeast(circle)
+    val restCluster = (if (hasSearch) restPillWidth + spacing + expandedRowHeight else restPillWidth).coerceAtMost(width)
+    val restPill = (if (hasSearch) restCluster - spacing - expandedRowHeight else restCluster).coerceAtLeast(circle)
     val spanW = mix(restCluster.toFloat(), width.toFloat(), p)
     val spanX = mix((width - restCluster) / 2f, 0f, p)
 
@@ -53,6 +54,6 @@ internal fun foldGeometry(
         selectedX = (spanX + mix(selectedRestCenter - circle / 2f, 0f, maxOf(p, s))).roundToInt(),
         playerX = (spanX + mix(0f, (circle + spacing).toFloat(), p)).roundToInt(),
         playerY = (rowY - mix((playerHeight + spacing).toFloat(), (playerHeight - rowHeight) / 2f, p)).roundToInt(),
-        playerWidth = (spanW - p * 2f * (circle + spacing)).coerceAtLeast(0f).roundToInt(),
+        playerWidth = (spanW - p * (if (hasSearch) 2f else 1f) * (circle + spacing)).coerceAtLeast(0f).roundToInt(),
     )
 }

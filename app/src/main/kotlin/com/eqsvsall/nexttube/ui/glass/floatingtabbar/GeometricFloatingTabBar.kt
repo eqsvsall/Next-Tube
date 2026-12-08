@@ -75,7 +75,8 @@ internal fun SharedTransitionScope.GeometricFloatingTabBar(
         }
     }
     val selected = scope.getInlineTab(selectedTabKey)
-    val searchTab = scope.standaloneTab ?: scope.tabs.lastOrNull()
+    val searchTab = scope.standaloneTab
+    val hasSearch = searchTab != null
     val selectedIndex = scope.tabs.indexOf(selected).coerceAtLeast(0)
     val tabsCount = scope.tabs.size.coerceAtLeast(1)
     val ownsSelectedSlot = selected?.key == selectedTabKey
@@ -131,9 +132,9 @@ internal fun SharedTransitionScope.GeometricFloatingTabBar(
                         titleFraction = { (1f - fold.value) * (1f - search.value) },
                     )
                 }
-                Box(Modifier
+                Box(if (hasSearch) Modifier
                     .background(colors.backgroundColor, shapes.standaloneTabShape)
-                    .clip(shapes.standaloneTabShape).then(tabBarContentModifier))
+                    .clip(shapes.standaloneTabShape).then(tabBarContentModifier) else Modifier)
                 Box(Modifier.graphicsLayer { alpha = 1f - search.value * (1f - fold.value) }
                     .clip(shapes.standaloneTabShape)
                     .tapClickable(
@@ -141,7 +142,7 @@ internal fun SharedTransitionScope.GeometricFloatingTabBar(
                         onClick = { if (!searchMode || isInline) searchTab?.onClick?.invoke() },
                     )
                     .then(if (searchMode && !isInline) Modifier.clearAndSetSemantics {} else Modifier)) {
-                    GeometricTabContent(
+                    if (hasSearch) GeometricTabContent(
                         icon = { searchTab?.icon?.invoke() },
                         title = { searchTab?.title?.invoke() },
                         titleFraction = { 1f - fold.value },
@@ -187,6 +188,7 @@ internal fun SharedTransitionScope.GeometricFloatingTabBar(
                 spacing = spacing,
                 playerHeight = playerHeight,
                 hasPlayer = accessory != null,
+                hasSearch = hasSearch,
                 fold = p,
                 search = s,
                 selectedRestCenter = selectedRestCenter,
